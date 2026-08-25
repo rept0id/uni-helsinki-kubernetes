@@ -1,0 +1,23 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: the-project
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: the-project
+  template:
+    metadata:
+      labels:
+        app: the-project
+    spec:
+      containers:
+      - name: the-project
+        image: uni-helsinki-kubernetes-the-project
+        imagePullPolicy: Never # Don't search public registries, it's local !
+        env:
+          - name: PYTHONUNBUFFERED
+            value: "1" # Without this, output may be buffered and you may not see it !
+          - name: PORT
+            value: "8080"
