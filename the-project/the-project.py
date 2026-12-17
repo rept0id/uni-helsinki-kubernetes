@@ -1,13 +1,53 @@
 import os
+import signal
+import threading
+import time
+import urllib.request
 
-from fastapi import FastAPI
-from fastapi.responses import HTMLResponse
+from fastapi import BackgroundTasks, FastAPI
+from fastapi.responses import FileResponse, HTMLResponse, Response
 
 CONST_HOST = "0.0.0.0"
 CONST_DEFAULT_PORT = "8080"
+CONST_DEFAULT_IMAGE_DIR = "/pv"
+CONST_DEFAULT_IMAGE_URL = "https://picsum.photos/1200"
+CONST_DEFAULT_IMAGE_MAX_AGE_SECONDS = "600"  # 10 minutes
 
 app = FastAPI()
 port = int(os.environ.get("PORT", CONST_DEFAULT_PORT))
+image_dir = os.environ.get("IMAGE_DIR", CONST_DEFAULT_IMAGE_DIR)
+image_url = os.environ.get("IMAGE_URL", CONST_DEFAULT_IMAGE_URL)
+image_max_age = int(os.environ.get("IMAGE_MAX_AGE_SECONDS", CONST_DEFAULT_IMAGE_MAX_AGE_SECONDS))
+
+image_path = os.path.join(image_dir, "image.jpg")
+
+# Only one download at a time
+fetch_lock = threading.Lock()
+
+
+def image_age():
+    # The file's modification time is when it was downloaded, so it survives restarts
+    return time.time() - os.path.getmtime(image_path)
+
+
+def fetch_image():
+    if not fetch_lock.acquire(blocking=False):
+        return  # Another request is already downloading
+
+    try:
+        print(f"Fetching a new image from {image_url}", flush=True)
+        os.makedirs(image_dir, exist_ok=True)
+
+        # Download to a temporary file and swap it in, so a half-downloaded image is never served
+        tmp_path = image_path + ".tmp"
+        request = urllib.request.Request(image_url, headers={"User-Agent": "the-project"})
+        with urllib.request.urlopen(request, timeout=30) as response, open(tmp_path, "wb") as f:
+            f.write(response.read())
+        os.replace(tmp_path, image_path)
+    except Exception as e:
+        print(f"Fetching the image failed, keeping the old one: {e}", flush=True)
+    finally:
+        fetch_lock.release()
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -19,10 +59,42 @@ def index():
   </head>
   <body>
     <h1>The project</h1>
-    <p>Hello from Kubernetes!</p>
+    <img src="/image" alt="Random picture" width="600">
+    <p>DevOps with Kubernetes 2026</p>
+    <form method="post" action="/shutdown">
+      <button type="submit">Shut down the container (for testing)</button>
+    </form>
   </body>
 </html>
 """
+
+
+@app.get("/image")
+def image(background_tasks: BackgroundTasks):
+    if not os.path.exists(image_path):
+        # First run: nothing cached yet, so wait for the download
+        fetch_image()
+        if not os.path.exists(image_path):
+            return Response("Image not available", status_code=503)
+    elif image_age() > image_max_age:
+        # Expired: serve the old image this one last time, and download a new one for the next request
+        background_tasks.add_task(fetch_image)
+
+    # no-store: the browser must ask every time, so it sees when the image changes
+    return FileResponse(image_path, media_type="image/jpeg", headers={"Cache-Control": "no-store"})
+
+
+def shutdown():
+    print("Shutting down (requested)", flush=True)
+    os.kill(os.getpid(), signal.SIGTERM)
+
+
+@app.post("/shutdown")
+def shutdown_endpoint(background_tasks: BackgroundTasks):
+    # For testing: stop the container, Kubernetes restarts it, and the cached image should still be there
+    background_tasks.add_task(shutdown)
+    return HTMLResponse('<p>Shutting down... <a href="/">Back</a> (reload in a few seconds)</p>')
+
 
 if __name__ == "__main__":
     import uvicorn

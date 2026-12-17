@@ -1,6 +1,12 @@
 # the-project
 
+Shows a random picture from [Lorem Picsum](https://picsum.photos). The picture is cached in a persistent volume (`/pv/image.jpg`, see `../volumes`) and kept for 10 minutes. After that, it is served one more time while a new one is downloaded for the next request.
+
+The "Shut down the container" button on the page stops the container, to test that the cached picture survives a restart.
+
 ## How to deploy
+
+Deploy the volume first (see `../volumes`).
 
 ```
 docker build -t uni-helsinki-kubernetes-the-project .

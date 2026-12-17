@@ -12,6 +12,10 @@ spec:
       labels:
         app: the-project
     spec:
+      volumes:
+        - name: image-cache
+          persistentVolumeClaim:
+            claimName: project-claim # See ../../volumes
       containers:
       - name: the-project
         image: uni-helsinki-kubernetes-the-project
@@ -21,3 +25,8 @@ spec:
             value: "1" # Without this, output may be buffered and you may not see it !
           - name: PORT
             value: "8080"
+          - name: IMAGE_DIR
+            value: /pv
+        volumeMounts:
+          - name: image-cache
+            mountPath: /pv
