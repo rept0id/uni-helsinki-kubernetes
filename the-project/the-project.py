@@ -60,6 +60,19 @@ def index():
   <body>
     <h1>The project</h1>
     <img src="/image" alt="Random picture" width="600">
+
+    <h2>Todos</h2>
+    <!-- Sending is not implemented yet, so the form does nothing -->
+    <form onsubmit="return false;">
+      <input type="text" name="todo" maxlength="140" placeholder="New todo (max 140 characters)" required>
+      <button type="submit">Send</button>
+    </form>
+    <ul>
+      <li>Learn JavaScript</li>
+      <li>Learn React</li>
+      <li>Build a project</li>
+    </ul>
+
     <p>DevOps with Kubernetes 2026</p>
     <form method="post" action="/shutdown">
       <button type="submit">Shut down the container (for testing)</button>
