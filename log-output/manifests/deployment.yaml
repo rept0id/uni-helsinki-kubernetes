@@ -19,3 +19,5 @@ spec:
         env:
           - name: PYTHONUNBUFFERED
             value: "1" # Without this, output may be buffered and you may not see it !
+          - name: PORT
+            value: "8080"
