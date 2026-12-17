@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: shared-pv
+spec:
+  storageClassName: shared-pv # Only claims asking for this class can bind to it
+  capacity:
+    storage: 1Gi
+  volumeMode: Filesystem
+  accessModes:
+    - ReadWriteOnce # Mounted by a single node (both pods end up on that node)
+  local:
+    path: /tmp/kube # Folder on the node, must exist before pods use it
+  nodeAffinity: # A local volume lives on one node, so pods using it are scheduled there
+    required:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: kubernetes.io/hostname
+              operator: In
+              values:
+                - k3d-k3s-default-agent-0

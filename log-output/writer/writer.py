@@ -13,7 +13,8 @@ random_string = str(uuid.uuid4())
 os.makedirs(os.path.dirname(file_path), exist_ok=True)
 
 while True:
-    line = f"{datetime.now(timezone.utc)} : {random_string}"
+    timestamp = datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+    line = f"{timestamp}: {random_string}"
 
     with open(file_path, "a") as f:
         f.write(line + "\n")

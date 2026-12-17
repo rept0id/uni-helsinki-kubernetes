@@ -15,6 +15,9 @@ spec:
       volumes:
         - name: shared-logs
           emptyDir: {} # Lives as long as the pod, shared by both containers
+        - name: shared-volume
+          persistentVolumeClaim:
+            claimName: shared-claim # See ../../volumes, ping-pong writes its count there
       containers:
       - name: log-output-writer
         image: uni-helsinki-kubernetes-log-output-writer
@@ -37,6 +40,11 @@ spec:
             value: "8080"
           - name: FILE
             value: /shared/log.txt
+          - name: PINGPONG_FILE
+            value: /pv/pingpong.txt
         volumeMounts:
           - name: shared-logs
             mountPath: /shared
+          - name: shared-volume
+            mountPath: /pv
+            readOnly: true # The reader only reads the count
