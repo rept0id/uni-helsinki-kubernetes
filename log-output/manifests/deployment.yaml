@@ -12,12 +12,31 @@ spec:
       labels:
         app: log-output
     spec:
+      volumes:
+        - name: shared-logs
+          emptyDir: {} # Lives as long as the pod, shared by both containers
       containers:
-      - name: log-output
-        image: uni-helsinki-kubernetes-log-output
+      - name: log-output-writer
+        image: uni-helsinki-kubernetes-log-output-writer
+        imagePullPolicy: Never # Don't search public registries, it's local !
+        env:
+          - name: PYTHONUNBUFFERED
+            value: "1" # Without this, output may be buffered and you may not see it !
+          - name: FILE
+            value: /shared/log.txt
+        volumeMounts:
+          - name: shared-logs
+            mountPath: /shared
+      - name: log-output-reader
+        image: uni-helsinki-kubernetes-log-output-reader
         imagePullPolicy: Never # Don't search public registries, it's local !
         env:
           - name: PYTHONUNBUFFERED
             value: "1" # Without this, output may be buffered and you may not see it !
           - name: PORT
             value: "8080"
+          - name: FILE
+            value: /shared/log.txt
+        volumeMounts:
+          - name: shared-logs
+            mountPath: /shared
