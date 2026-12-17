@@ -12,16 +12,21 @@ kubectl apply -f manifests
 
 ## How to access
 
-### NodePort Service
+### Ingress
 
-The cluster must expose the node port (30080) to the host. With k3d this is set when the cluster is created:
+The Ingress is served by k3d's load balancer, so the cluster must be created with port 80 mapped:
 
 ```
-k3d cluster delete
 k3d cluster create --port 8082:30080@agent:0 -p 8081:80@loadbalancer --agents 2
 ```
 
-Then (re-import the image and) deploy as above, and open http://localhost:8082 in a browser.
+The "Log output" Ingress also uses `/`, so remove it first so they don't interfere:
+
+```
+kubectl delete ingress log-output-ingress
+```
+
+Then open http://localhost:8081 in a browser.
 
 ### Port forward
 

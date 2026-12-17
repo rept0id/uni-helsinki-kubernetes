@@ -3,7 +3,7 @@ kind: Service
 metadata:
   name: the-project-svc
 spec:
-  type: NodePort
+  type: ClusterIP # only reachable inside the cluster, the Ingress exposes it
   selector:
     app: the-project # sends traffic to pods with this label (see deployment.yaml)
   ports:
@@ -11,4 +11,3 @@ spec:
       protocol: TCP
       port: 1234 # inside the cluster
       targetPort: 8080 # container listens on (PORT env in deployment.yaml)
-      nodePort: 30080 # opened on every node (must be 30000-32767)
