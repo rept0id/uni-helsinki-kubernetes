@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: ping-pong-svc
+spec:
+  type: ClusterIP # only reachable inside the cluster, the Ingress exposes it
+  selector:
+    app: ping-pong # sends traffic to pods with this label (see deployment.yaml)
+  ports:
+    - name: http
+      protocol: TCP
+      port: 3456 # inside the cluster
+      targetPort: 8080 # container listens on (PORT env in deployment.yaml)

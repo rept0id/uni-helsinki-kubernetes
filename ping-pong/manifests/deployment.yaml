@@ -1,0 +1,23 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ping-pong-deployment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ping-pong
+  template:
+    metadata:
+      labels:
+        app: ping-pong
+    spec:
+      containers:
+      - name: ping-pong
+        image: uni-helsinki-kubernetes-ping-pong
+        imagePullPolicy: Never # Don't search public registries, it's local !
+        env:
+          - name: PYTHONUNBUFFERED
+            value: "1" # Without this, output may be buffered and you may not see it !
+          - name: PORT
+            value: "8080"
