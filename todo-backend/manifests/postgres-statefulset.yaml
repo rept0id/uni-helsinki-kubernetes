@@ -1,0 +1,57 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: todo-backend-postgres
+  namespace: project # See ../../namespaces
+spec:
+  serviceName: todo-backend-postgres-svc # See postgres-service.yaml
+  replicas: 1
+  selector:
+    matchLabels:
+      app: todo-backend-postgres
+  template:
+    metadata:
+      labels:
+        app: todo-backend-postgres
+    spec:
+      containers:
+      - name: postgres
+        image: postgres:17
+        ports:
+          - name: postgres
+            containerPort: 5432
+        env: # The database, user and password are only used the first time, when the database is created
+          - name: POSTGRES_DB
+            valueFrom:
+              configMapKeyRef:
+                name: todo-backend-config # See configmap.yaml
+                key: PGDATABASE
+          - name: POSTGRES_USER
+            valueFrom:
+              configMapKeyRef:
+                name: todo-backend-config # See configmap.yaml
+                key: PGUSER
+          - name: POSTGRES_PASSWORD
+            valueFrom:
+              secretKeyRef:
+                name: todo-backend-postgres-secret # Not in git, see ../README.md
+                key: POSTGRES_PASSWORD
+          - name: PGDATA
+            value: /var/lib/postgresql/data/pgdata # A subfolder, since Postgres wants to own its folder
+        readinessProbe: # The service sends traffic only when Postgres accepts connections
+          exec:
+            command: ["sh", "-c", "pg_isready -U \"$POSTGRES_USER\" -d \"$POSTGRES_DB\""]
+          periodSeconds: 5
+        volumeMounts:
+          - name: data
+            mountPath: /var/lib/postgresql/data
+  volumeClaimTemplates: # Creates a claim for the pod, kept even if the StatefulSet is deleted
+    - metadata:
+        name: data
+      spec:
+        storageClassName: local-path # Comes with k3s, creates the volume automatically
+        accessModes:
+          - ReadWriteOnce
+        resources:
+          requests:
+            storage: 100Mi

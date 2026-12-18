@@ -4,7 +4,7 @@ metadata:
   name: todo-backend
   namespace: project # See ../../namespaces
 spec:
-  replicas: 1 # Todos are in memory, so more replicas would each have their own list
+  replicas: 1
   selector:
     matchLabels:
       app: todo-backend
@@ -27,3 +27,8 @@ spec:
             value: "0.0.0.0" # Listen on all the interfaces of the pod
           - name: PORT
             value: "8080"
+          - name: PGPASSWORD
+            valueFrom:
+              secretKeyRef:
+                name: todo-backend-postgres-secret # Not in git, see ../README.md
+                key: POSTGRES_PASSWORD

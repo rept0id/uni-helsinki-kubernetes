@@ -5,3 +5,10 @@ metadata:
   namespace: project # See ../../namespaces
 data:
   TODO_MAX_LENGTH: "140" # Also used by "The project" for its form
+  # Database connection, the password is in a Secret (see ../README.md)
+  PGHOST: todo-backend-postgres-svc # See postgres-service.yaml
+  PGPORT: "5432"
+  PGDATABASE: todos # Also used by postgres-statefulset.yaml to create the database
+  PGUSER: todos # Also used by postgres-statefulset.yaml to create the user
+  PGCONNECT_TIMEOUT: "5" # Seconds
+  DATABASE_RETRY_SECONDS: "2" # Between attempts, while waiting for the database on startup
