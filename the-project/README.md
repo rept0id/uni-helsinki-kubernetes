@@ -2,11 +2,13 @@
 
 Shows a random picture from [Lorem Picsum](https://picsum.photos). The picture is cached in a persistent volume (`/pv/image.jpg`, see `../volumes`) and kept for 10 minutes. After that, it is served one more time while a new one is downloaded for the next request.
 
+The todos are stored by "Todo backend" (see `../todo-backend`). The browser loads and creates them through `/todos`, which the Ingress sends to that service.
+
 The "Shut down the container" button on the page stops the container, to test that the cached picture survives a restart.
 
 ## How to deploy
 
-Deploy the volume first (see `../volumes`).
+Deploy the volume first (see `../volumes`), and "Todo backend" too (see `../todo-backend`).
 
 ```
 docker build -t uni-helsinki-kubernetes-the-project .
@@ -40,4 +42,4 @@ Then open http://localhost:8081 in a browser.
 kubectl port-forward deployment/the-project 3003:8080
 ```
 
-Then open http://localhost:3003 in a browser.
+Then open http://localhost:3003 in a browser. This skips the Ingress, so the todos don't work here.

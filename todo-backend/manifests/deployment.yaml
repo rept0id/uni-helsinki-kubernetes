@@ -1,0 +1,23 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: todo-backend
+spec:
+  replicas: 1 # Todos are in memory, so more replicas would each have their own list
+  selector:
+    matchLabels:
+      app: todo-backend
+  template:
+    metadata:
+      labels:
+        app: todo-backend
+    spec:
+      containers:
+      - name: todo-backend
+        image: uni-helsinki-kubernetes-todo-backend
+        imagePullPolicy: Never # Don't search public registries, it's local !
+        env:
+          - name: PYTHONUNBUFFERED
+            value: "1" # Without this, output may be buffered and you may not see it !
+          - name: PORT
+            value: "8080"

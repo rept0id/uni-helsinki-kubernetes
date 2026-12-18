@@ -62,21 +62,63 @@ def index():
     <img src="/image" alt="Random picture" width="600">
 
     <h2>Todos</h2>
-    <!-- Sending is not implemented yet, so the form does nothing -->
-    <form onsubmit="return false;">
+    <form id="todo-form">
       <input type="text" name="todo" maxlength="140" placeholder="New todo (max 140 characters)" required>
       <button type="submit">Send</button>
     </form>
-    <ul>
-      <li>Learn JavaScript</li>
-      <li>Learn React</li>
-      <li>Build a project</li>
-    </ul>
+    <p id="todo-error"></p>
+    <ul id="todo-list"></ul>
 
     <p>DevOps with Kubernetes 2026</p>
     <form method="post" action="/shutdown">
       <button type="submit">Shut down the container (for testing)</button>
     </form>
+
+    <script>
+      // The Ingress sends /todos to the todo-backend service
+      const form = document.getElementById("todo-form");
+      const list = document.getElementById("todo-list");
+      const error = document.getElementById("todo-error");
+
+      async function request(options) {
+        const response = await fetch("/todos", options);
+        if (!response.ok) throw new Error(`status ${response.status}`);
+        return response.json();
+      }
+
+      async function loadTodos() {
+        const todos = await request();
+        list.replaceChildren(...todos.map((todo) => {
+          const item = document.createElement("li");
+          item.textContent = todo.text; // textContent, so HTML in a todo is not executed
+          return item;
+        }));
+      }
+
+      async function run(action, failureMessage) {
+        try {
+          await action();
+          error.textContent = "";
+        } catch (e) {
+          error.textContent = `${failureMessage} (${e.message})`;
+        }
+      }
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        await run(async () => {
+          await request({
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text: form.elements.todo.value }),
+          });
+          form.reset();
+          await loadTodos();
+        }, "Could not save the todo");
+      });
+
+      run(loadTodos, "Could not load the todos");
+    </script>
   </body>
 </html>
 """

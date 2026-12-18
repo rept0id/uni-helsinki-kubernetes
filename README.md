@@ -17,3 +17,4 @@ DevOps with Kubernetes
 - [1.12](https://github.com/rept0id/uni-helsinki-kubernetes/tree/1.12)
 - [1.13](https://github.com/rept0id/uni-helsinki-kubernetes/tree/1.13/the-project)
 - [2.1](https://github.com/rept0id/uni-helsinki-kubernetes/tree/2.1)
+- [2.2](https://github.com/rept0id/uni-helsinki-kubernetes/tree/2.2)
