@@ -1,14 +1,16 @@
 import os
+import urllib.request
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 CONST_HOST = "0.0.0.0"
 CONST_DEFAULT_PORT = "8080"
 CONST_DEFAULT_FILE = "/shared/log.txt"
-CONST_DEFAULT_PINGPONG_FILE = "/pv/pingpong.txt"
+CONST_DEFAULT_PINGS_URL = "http://ping-pong-svc:3456/pings"
+CONST_PINGS_TIMEOUT_SECONDS = 3
 
 port = int(os.environ.get("PORT", CONST_DEFAULT_PORT))
 file_path = os.environ.get("FILE", CONST_DEFAULT_FILE)
-pingpong_file_path = os.environ.get("PINGPONG_FILE", CONST_DEFAULT_PINGPONG_FILE)
+pings_url = os.environ.get("PINGS_URL", CONST_DEFAULT_PINGS_URL)
 
 
 def read_last_line():
@@ -20,18 +22,20 @@ def read_last_line():
         return ""  # The writer has not written anything yet
 
 
-def read_pingpongs():
+def fetch_pings():
     try:
-        with open(pingpong_file_path) as f:
-            return int(f.read().strip() or 0)
-    except FileNotFoundError:
-        return 0  # Ping-pong has not been called yet
+        with urllib.request.urlopen(pings_url, timeout=CONST_PINGS_TIMEOUT_SECONDS) as response:
+            return int(response.read())
+    except (OSError, ValueError) as e:
+        # Ping-pong is down or not ready, still show the log line
+        print(f"Could not get pings from {pings_url}: {e}", flush=True)
+        return "unavailable"
 
 
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path == "/" or self.path == "/status":
-            text = f"{read_last_line()}.\nPing / Pongs: {read_pingpongs()}\n"
+            text = f"{read_last_line()}.\nPing / Pongs: {fetch_pings()}\n"
             body = text.encode()
             self.send_response(200)
             self.send_header("Content-Type", "text/plain; charset=utf-8")

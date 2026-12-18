@@ -3,11 +3,11 @@
 One pod, two containers sharing an `emptyDir` volume mounted at `/shared`:
 
 - `writer/`: generates a random string on startup and appends a line with the timestamp and the random string to `/shared/log.txt` every 5 seconds.
-- `reader/`: on `GET /status` (and `/`) serves the last line of `/shared/log.txt` and the ping-pong count, read from the shared persistent volume (`/pv/pingpong.txt`).
+- `reader/`: on `GET /status` (and `/`) serves the last line of `/shared/log.txt` and the ping-pong count, which it gets from the "Ping-pong" application over HTTP (`PINGS_URL`, `http://ping-pong-svc:3456/pings`). If "Ping-pong" can't be reached, the count is shown as `unavailable`.
 
 ## How to deploy
 
-Deploy the shared volume first (see `../volumes`).
+Deploy "Ping-pong" too (see `../ping-pong`), the count comes from it.
 
 ```
 docker build -t uni-helsinki-kubernetes-log-output-writer writer

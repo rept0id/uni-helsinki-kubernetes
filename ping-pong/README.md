@@ -1,12 +1,13 @@
 # ping-pong
 
-Responds to `GET /pingpong` with `pong N`, where N counts the requests. The count is saved to `/pv/pingpong.txt` on the shared persistent volume (see `../volumes`), so "Log output" can show it and it survives restarts.
+- `GET /pingpong`: responds with `pong N`, where N counts the requests.
+- `GET /pings`: responds with the number of pongs so far, without increasing it. "Log output" calls it inside the cluster, through `ping-pong-svc`.
 
-It is exposed through the "Log output" Ingress (`../log-output/manifests/ingress.yaml`), on the `/pingpong` path.
+The count is kept in memory, so it starts over when the pod restarts.
+
+`/pingpong` is exposed through the "Log output" Ingress (`../log-output/manifests/ingress.yaml`), while `/pings` is only reachable inside the cluster.
 
 ## How to deploy
-
-Deploy the shared volume first (see `../volumes`).
 
 ```
 docker build -t uni-helsinki-kubernetes-ping-pong .
