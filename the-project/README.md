@@ -31,7 +31,7 @@ k3d cluster create --port 8082:30080@agent:0 -p 8081:80@loadbalancer --agents 2
 The "Log output" Ingress also uses `/`, so remove it first so they don't interfere:
 
 ```
-kubectl delete ingress log-output-ingress
+kubectl delete ingress log-output-ingress -n exercises
 ```
 
 Then open http://localhost:8081 in a browser.

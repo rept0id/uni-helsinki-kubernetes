@@ -2,6 +2,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: log-output-svc
+  namespace: exercises # See ../../namespaces
 spec:
   type: ClusterIP # only reachable inside the cluster, the Ingress exposes it
   selector:

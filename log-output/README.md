@@ -7,6 +7,8 @@ One pod, two containers sharing an `emptyDir` volume mounted at `/shared`:
 
 ## How to deploy
 
+Both apps run in the `exercises` namespace, deploy that first (see `../namespaces`).
+
 Deploy "Ping-pong" too (see `../ping-pong`), the count comes from it.
 
 ```
@@ -31,6 +33,6 @@ Then open http://localhost:8081/status in a browser.
 Logs of each container:
 
 ```
-kubectl logs -f deployment/log-output-deployment -c log-output-writer
-kubectl logs -f deployment/log-output-deployment -c log-output-reader
+kubectl logs -f deployment/log-output-deployment -c log-output-writer -n exercises
+kubectl logs -f deployment/log-output-deployment -c log-output-reader -n exercises
 ```

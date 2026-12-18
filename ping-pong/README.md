@@ -9,6 +9,8 @@ The count is kept in memory, so it starts over when the pod restarts.
 
 ## How to deploy
 
+It runs in the `exercises` namespace, deploy that first (see `../namespaces`).
+
 ```
 docker build -t uni-helsinki-kubernetes-ping-pong .
 
