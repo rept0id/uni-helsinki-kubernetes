@@ -6,7 +6,7 @@ The volume is a local folder on the node `k3d-k3s-default-agent-0`, so pods usin
 
 | Volume | Claim | Folder on the node | Used by |
 | --- | --- | --- | --- |
-| `project-persistentvolume.yaml` (`project-pv`) | `project-persistentvolumeclaim.yaml` (`project-claim`) | `/tmp/kube-project` | "The project" caches its image |
+| `project-persistentvolume.yaml` (`project-pv`) | `project-persistent-volume-claim.yaml` (`project-claim`) | `/tmp/kube-project` | "The project" caches its image |
 
 ## How to deploy
 
