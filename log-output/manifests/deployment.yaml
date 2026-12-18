@@ -16,6 +16,12 @@ spec:
       volumes:
         - name: shared-logs
           emptyDir: {} # Lives as long as the pod, shared by both containers
+        - name: config
+          configMap:
+            name: log-output-config # See configmap.yaml
+            items: # Only the file, MESSAGE is used as an environment variable
+              - key: information.txt
+                path: information.txt
       containers:
       - name: log-output-writer
         image: uni-helsinki-kubernetes-log-output-writer
@@ -40,6 +46,16 @@ spec:
             value: /shared/log.txt
           - name: PINGS_URL
             value: http://ping-pong-svc:3456/pings # See ../../ping-pong/manifests/service.yaml
+          - name: INFORMATION_FILE
+            value: /config/information.txt
+          - name: MESSAGE
+            valueFrom:
+              configMapKeyRef:
+                name: log-output-config # See configmap.yaml
+                key: MESSAGE
         volumeMounts:
           - name: shared-logs
             mountPath: /shared
+          - name: config
+            mountPath: /config
+            readOnly: true

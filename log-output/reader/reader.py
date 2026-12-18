@@ -5,11 +5,14 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 CONST_HOST = "0.0.0.0"
 CONST_DEFAULT_PORT = "8080"
 CONST_DEFAULT_FILE = "/shared/log.txt"
+CONST_DEFAULT_INFORMATION_FILE = "/config/information.txt"
 CONST_DEFAULT_PINGS_URL = "http://ping-pong-svc:3456/pings"
 CONST_PINGS_TIMEOUT_SECONDS = 3
 
 port = int(os.environ.get("PORT", CONST_DEFAULT_PORT))
 file_path = os.environ.get("FILE", CONST_DEFAULT_FILE)
+information_file_path = os.environ.get("INFORMATION_FILE", CONST_DEFAULT_INFORMATION_FILE)
+message = os.environ.get("MESSAGE", "")
 pings_url = os.environ.get("PINGS_URL", CONST_DEFAULT_PINGS_URL)
 
 
@@ -20,6 +23,14 @@ def read_last_line():
             return lines[-1] if lines else ""
     except FileNotFoundError:
         return ""  # The writer has not written anything yet
+
+
+def read_information():
+    try:
+        with open(information_file_path) as f:
+            return f.read().strip()
+    except FileNotFoundError:
+        return ""  # The ConfigMap is not mounted
 
 
 def fetch_pings():
@@ -35,7 +46,12 @@ def fetch_pings():
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path == "/" or self.path == "/status":
-            text = f"{read_last_line()}.\nPing / Pongs: {fetch_pings()}\n"
+            text = (
+                f"file content: {read_information()}\n"
+                f"env variable: MESSAGE={message}\n"
+                f"{read_last_line()}.\n"
+                f"Ping / Pongs: {fetch_pings()}\n"
+            )
             body = text.encode()
             self.send_response(200)
             self.send_header("Content-Type", "text/plain; charset=utf-8")
