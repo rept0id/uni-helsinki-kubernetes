@@ -7,6 +7,8 @@ Stores the todos of "The project" (see `../the-project`). They are kept in memor
 
 ## How to deploy
 
+It runs in the `project` namespace, deploy that first (see `../namespaces`).
+
 ```
 docker build -t uni-helsinki-kubernetes-todo-backend .
 

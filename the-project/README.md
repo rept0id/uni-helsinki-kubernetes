@@ -8,7 +8,9 @@ The "Shut down the container" button on the page stops the container, to test th
 
 ## How to deploy
 
-Deploy the volume first (see `../volumes`), and "Todo backend" too (see `../todo-backend`).
+It runs in the `project` namespace, deploy that first (see `../namespaces`).
+
+Then deploy the volume (see `../volumes`), and "Todo backend" too (see `../todo-backend`).
 
 ```
 docker build -t uni-helsinki-kubernetes-the-project .
@@ -39,7 +41,7 @@ Then open http://localhost:8081 in a browser.
 ### Port forward
 
 ```
-kubectl port-forward deployment/the-project 3003:8080
+kubectl port-forward deployment/the-project 3003:8080 -n project
 ```
 
 Then open http://localhost:3003 in a browser. This skips the Ingress, so the todos don't work here.
