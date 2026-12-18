@@ -5,12 +5,12 @@ from typing import Annotated
 from fastapi import FastAPI
 from pydantic import BaseModel, StringConstraints
 
-CONST_HOST = "0.0.0.0"
-CONST_DEFAULT_PORT = "8080"
-CONST_TODO_MAX_LENGTH = 140
-
 app = FastAPI()
-port = int(os.environ.get("PORT", CONST_DEFAULT_PORT))
+
+# No defaults on purpose: everything is set in manifests/, and a missing one fails on startup
+host = os.environ["HOST"]
+port = int(os.environ["PORT"])
+todo_max_length = int(os.environ["TODO_MAX_LENGTH"])
 
 # In memory for now, so the todos are lost when the pod restarts
 todos = []
@@ -18,7 +18,7 @@ todos_lock = threading.Lock()
 
 
 class NewTodo(BaseModel):
-    text: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=CONST_TODO_MAX_LENGTH)]
+    text: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=todo_max_length)]
 
 
 @app.get("/todos")
@@ -37,4 +37,4 @@ def create_todo(new_todo: NewTodo):
 if __name__ == "__main__":
     import uvicorn
     print(f"Server started on port {port}", flush=True)
-    uvicorn.run(app, host=CONST_HOST, port=port)
+    uvicorn.run(app, host=host, port=port)

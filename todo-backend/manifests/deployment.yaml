@@ -17,8 +17,13 @@ spec:
       - name: todo-backend
         image: uni-helsinki-kubernetes-todo-backend
         imagePullPolicy: Never # Don't search public registries, it's local !
+        envFrom:
+          - configMapRef:
+              name: todo-backend-config # See configmap.yaml
         env:
           - name: PYTHONUNBUFFERED
             value: "1" # Without this, output may be buffered and you may not see it !
+          - name: HOST
+            value: "0.0.0.0" # Listen on all the interfaces of the pod
           - name: PORT
             value: "8080"

@@ -1,3 +1,4 @@
+import html
 import os
 import signal
 import threading
@@ -7,17 +8,17 @@ import urllib.request
 from fastapi import BackgroundTasks, FastAPI
 from fastapi.responses import FileResponse, HTMLResponse, Response
 
-CONST_HOST = "0.0.0.0"
-CONST_DEFAULT_PORT = "8080"
-CONST_DEFAULT_IMAGE_DIR = "/pv"
-CONST_DEFAULT_IMAGE_URL = "https://picsum.photos/1200"
-CONST_DEFAULT_IMAGE_MAX_AGE_SECONDS = "600"  # 10 minutes
-
 app = FastAPI()
-port = int(os.environ.get("PORT", CONST_DEFAULT_PORT))
-image_dir = os.environ.get("IMAGE_DIR", CONST_DEFAULT_IMAGE_DIR)
-image_url = os.environ.get("IMAGE_URL", CONST_DEFAULT_IMAGE_URL)
-image_max_age = int(os.environ.get("IMAGE_MAX_AGE_SECONDS", CONST_DEFAULT_IMAGE_MAX_AGE_SECONDS))
+
+# No defaults on purpose: everything is set in manifests/, and a missing one fails on startup
+host = os.environ["HOST"]
+port = int(os.environ["PORT"])
+image_dir = os.environ["IMAGE_DIR"]
+image_url = os.environ["IMAGE_URL"]
+image_max_age = int(os.environ["IMAGE_MAX_AGE_SECONDS"])
+image_fetch_timeout = int(os.environ["IMAGE_FETCH_TIMEOUT_SECONDS"])
+todos_url = os.environ["TODOS_URL"]
+todo_max_length = int(os.environ["TODO_MAX_LENGTH"])
 
 image_path = os.path.join(image_dir, "image.jpg")
 
@@ -41,7 +42,7 @@ def fetch_image():
         # Download to a temporary file and swap it in, so a half-downloaded image is never served
         tmp_path = image_path + ".tmp"
         request = urllib.request.Request(image_url, headers={"User-Agent": "the-project"})
-        with urllib.request.urlopen(request, timeout=30) as response, open(tmp_path, "wb") as f:
+        with urllib.request.urlopen(request, timeout=image_fetch_timeout) as response, open(tmp_path, "wb") as f:
             f.write(response.read())
         os.replace(tmp_path, image_path)
     except Exception as e:
@@ -50,9 +51,7 @@ def fetch_image():
         fetch_lock.release()
 
 
-@app.get("/", response_class=HTMLResponse)
-def index():
-    return """<!DOCTYPE html>
+INDEX_HTML = """<!DOCTYPE html>
 <html>
   <head>
     <title>The project</title>
@@ -62,8 +61,8 @@ def index():
     <img src="/image" alt="Random picture" width="600">
 
     <h2>Todos</h2>
-    <form id="todo-form">
-      <input type="text" name="todo" maxlength="140" placeholder="New todo (max 140 characters)" required>
+    <form id="todo-form" data-url="{{TODOS_URL}}">
+      <input type="text" name="todo" maxlength="{{TODO_MAX_LENGTH}}" placeholder="New todo (max {{TODO_MAX_LENGTH}} characters)" required>
       <button type="submit">Send</button>
     </form>
     <p id="todo-error"></p>
@@ -75,13 +74,13 @@ def index():
     </form>
 
     <script>
-      // The Ingress sends /todos to the todo-backend service
+      // The Ingress sends this URL to the todo-backend service
       const form = document.getElementById("todo-form");
       const list = document.getElementById("todo-list");
       const error = document.getElementById("todo-error");
 
       async function request(options) {
-        const response = await fetch("/todos", options);
+        const response = await fetch(form.dataset.url, options);
         if (!response.ok) throw new Error(`status ${response.status}`);
         return response.json();
       }
@@ -124,6 +123,15 @@ def index():
 """
 
 
+@app.get("/", response_class=HTMLResponse)
+def index():
+    return (
+        INDEX_HTML
+        .replace("{{TODOS_URL}}", html.escape(todos_url))
+        .replace("{{TODO_MAX_LENGTH}}", str(todo_max_length))
+    )
+
+
 @app.get("/image")
 def image(background_tasks: BackgroundTasks):
     if not os.path.exists(image_path):
@@ -153,5 +161,5 @@ def shutdown_endpoint(background_tasks: BackgroundTasks):
 
 if __name__ == "__main__":
     import uvicorn
-    print(f"Server started on port {port}")
-    uvicorn.run(app, host=CONST_HOST, port=port)
+    print(f"Server started on port {port}", flush=True)
+    uvicorn.run(app, host=host, port=port)

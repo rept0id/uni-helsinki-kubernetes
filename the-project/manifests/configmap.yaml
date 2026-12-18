@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: the-project-config
+  namespace: project # See ../../namespaces
+data:
+  IMAGE_URL: https://picsum.photos/1200
+  IMAGE_MAX_AGE_SECONDS: "600" # 10 minutes
+  IMAGE_FETCH_TIMEOUT_SECONDS: "30"
+  TODOS_URL: /todos # Called by the browser, must match the path in ingress.yaml

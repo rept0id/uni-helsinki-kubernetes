@@ -21,13 +21,23 @@ spec:
       - name: the-project
         image: uni-helsinki-kubernetes-the-project
         imagePullPolicy: Never # Don't search public registries, it's local !
+        envFrom:
+          - configMapRef:
+              name: the-project-config # See configmap.yaml
         env:
           - name: PYTHONUNBUFFERED
             value: "1" # Without this, output may be buffered and you may not see it !
+          - name: HOST
+            value: "0.0.0.0" # Listen on all the interfaces of the pod
           - name: PORT
             value: "8080"
           - name: IMAGE_DIR
-            value: /pv
+            value: /pv # Same as the mountPath below
+          - name: TODO_MAX_LENGTH
+            valueFrom:
+              configMapKeyRef:
+                name: todo-backend-config # See ../../todo-backend/manifests/configmap.yaml
+                key: TODO_MAX_LENGTH
         volumeMounts:
           - name: image-cache
             mountPath: /pv

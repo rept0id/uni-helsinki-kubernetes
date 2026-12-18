@@ -7,7 +7,7 @@ spec:
   rules:
   - http:
       paths:
-      - path: /todos
+      - path: /todos # Same as TODOS_URL in configmap.yaml
         pathType: Prefix
         backend:
           service:
