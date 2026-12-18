@@ -1,0 +1,40 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: todo-reminder
+  namespace: project # See ../../namespaces
+spec:
+  schedule: "0 * * * *" # Every hour, on the hour
+  concurrencyPolicy: Forbid # Don't start a new one while the previous is still running
+  jobTemplate:
+    spec:
+      backoffLimit: 4 # Retries, each one gets another random article
+      template:
+        spec:
+          restartPolicy: Never # Retry in a new pod, so the logs of the failed one are kept
+          containers:
+          - name: todo-reminder
+            image: curlimages/curl:8.10.1
+            env:
+              - name: ARTICLE_URL
+                value: https://en.wikipedia.org/wiki/Special:Random # Redirects to a random article
+              - name: TODOS_URL
+                value: http://todo-backend-svc:2345/todos # See ../../todo-backend/manifests/service.yaml
+              - name: TIMEOUT_SECONDS
+                value: "30"
+            command: ["/bin/sh", "-c"]
+            args:
+              - |
+                set -e
+
+                # Don't follow the redirect, only read where it points to (the Location header)
+                url=$(curl -sS --fail --max-time "$TIMEOUT_SECONDS" -A todo-reminder -o /dev/null -w '%{redirect_url}' "$ARTICLE_URL")
+                if [ -z "$url" ]; then
+                  echo "No redirect from $ARTICLE_URL"
+                  exit 1
+                fi
+
+                echo "New todo: Read $url"
+
+                # --fail: an error, such as a too long todo, fails the job, so it is retried
+                curl -sS --fail --max-time "$TIMEOUT_SECONDS" -H "Content-Type: application/json" -d "{\"text\": \"Read $url\"}" "$TODOS_URL"
