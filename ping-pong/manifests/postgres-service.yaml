@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: ping-pong-postgres-svc
+  namespace: exercises # See ../../namespaces
+spec:
+  clusterIP: None # Headless, the name points directly to the pod of the StatefulSet
+  selector:
+    app: ping-pong-postgres # sends traffic to pods with this label (see postgres-statefulset.yaml)
+  ports:
+    - name: postgres
+      protocol: TCP
+      port: 5432
