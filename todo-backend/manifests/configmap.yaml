@@ -5,6 +5,7 @@ metadata:
   namespace: project # See ../../namespaces
 data:
   TODO_MAX_LENGTH: "140" # Also used by "The project" for its form
+  LOG_TEXT_MAX_LENGTH: "500" # Longer todos are cut in the logs
   # Database connection, the password is in a Secret (see ../README.md)
   PGHOST: todo-backend-postgres-svc # See postgres-service.yaml
   PGPORT: "5432"

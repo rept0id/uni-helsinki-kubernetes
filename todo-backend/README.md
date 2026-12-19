@@ -13,6 +13,7 @@ Everything is passed as environment variables. They are all required, the app do
 | --- | --- | --- |
 | `HOST`, `PORT` | Address the server listens on | `manifests/deployment.yaml` |
 | `TODO_MAX_LENGTH` | Maximum characters of a todo, also used by "The project" | `manifests/configmap.yaml` |
+| `LOG_TEXT_MAX_LENGTH` | Characters of a todo shown in the logs, longer ones are cut | `manifests/configmap.yaml` |
 | `PGHOST`, `PGPORT`, `PGDATABASE`, `PGUSER`, `PGCONNECT_TIMEOUT` | Database connection | `manifests/configmap.yaml` |
 | `DATABASE_RETRY_SECONDS` | Time between attempts, while waiting for the database on startup | `manifests/configmap.yaml` |
 | `PGPASSWORD` | Database password | Secret `todo-backend-postgres-secret` (see "How to deploy") |
@@ -51,6 +52,30 @@ kubectl apply -f manifests
 curl http://localhost:8081/todos
 curl -X POST -H "Content-Type: application/json" -d '{"text": "Learn Kubernetes"}' http://localhost:8081/todos
 ```
+
+## Logs
+
+Every todo sent to the backend is logged, also the ones that are not allowed:
+
+```
+Todo received (16 characters): "Learn Kubernetes"
+Todo saved, id 1
+Todo rejected, String should have at most 140 characters (141 characters): "xxx..."
+```
+
+Send a too long todo, it must respond with status 422:
+
+```
+curl -i -X POST -H "Content-Type: application/json" -d "{\"text\": \"$(printf 'x%.0s' $(seq 141))\"}" http://localhost:8081/todos
+```
+
+Then find it in Grafana (Explore, with Loki as the data source):
+
+```
+{namespace="project", container="todo-backend"} |= "Todo rejected"
+```
+
+Use `|= "Todo"` to see all of them.
 
 ## How to check the database
 
